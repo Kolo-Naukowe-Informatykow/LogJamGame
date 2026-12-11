@@ -72,7 +72,7 @@ Tytuły PR-ów piszemy więc tak, jak mają wyglądać w changelogu — konkretn
 
 ## Ręczny eksport u siebie
 
-Do lokalnego eksportu potrzebujesz **Godota 4.7.2 (.NET)** i zainstalowanych szablonów eksportu (*Editor → Manage Export Templates → Install Selected Templates*, zaznacz Windows, Linux i macOS).
+Do lokalnego eksportu potrzebujesz **Godota 4.8.0 (.NET)** i zainstalowanych szablonów eksportu (*Editor → Manage Export Templates → Install Selected Templates*, zaznacz Windows, Linux i macOS).
 
 Dla macOS (Universal 2) musisz też włączyć import tekstur ETC2/ASTC — inaczej Godot odmówi eksportu:
 

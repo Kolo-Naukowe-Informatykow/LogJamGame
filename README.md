@@ -16,8 +16,8 @@ Otwarty, zespołowy projekt gry tworzony w ramach działalności **Koła Naukowe
 
 | Narzędzie | Wersja | Uwagi |
 |---|---|---|
-| [Godot Engine](https://godotengine.org/download/) | **4.7.2** | koniecznie wariant **.NET** (nie standardowy) |
-| [.NET SDK](https://dotnet.microsoft.com/download) | **8.0+** | projekt celuje w `net8.0` |
+| [Godot Engine](https://godotengine.org/download/) | **4.8.0** | koniecznie wariant **.NET** (nie standardowy) |
+| [.NET SDK](https://dotnet.microsoft.com/download) | **10.0+** | projekt celuje w `net10.0` |
 | [Git](https://git-scm.com/downloads) + [Git LFS](https://git-lfs.com/) | najnowsze | LFS obsługuje duże assety (grafika, audio, modele) |
 | VS Code / Rider | dowolny | opcjonalnie, przydatne do C# |
 
