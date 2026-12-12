@@ -81,7 +81,7 @@ Wystarczy krótki opis błędu. Jeśli możesz, dopisz też:
 - co powinno się stać,
 - kroki do powtórzenia (numerowana lista, najlepiej od uruchomienia gry),
 - jak często występuje,
-- środowisko (system, wersja Godota 4.7.2, numer commita lub gałęzi),
+- środowisko (system, wersja Godota 4.8.0, numer commita lub gałęzi),
 - materiały (zrzut ekranu, log z okna *Output*, treść błędu z konsoli).
 
 Etykiety: `bug`, `enhancement`, `documentation`, `good first issue`, `help wanted`, `question`. Typ issue (Bug/Feature) to osobne pole — nie myl go z etykietą.
@@ -173,7 +173,7 @@ GitHub wstawia ten szablon automatycznie do każdego nowego PR-a ([`.github/PULL
 
 ## Automatyczny build (CI)
 
-Każdy push do `main` i każdy pull request uruchamia workflow [`.github/workflows/build.yml`](../.github/workflows/build.yml) na GitHub Actions: pobranie repo → .NET 8 → `dotnet build`. Wynik zobaczysz pod PR-em (check `Build / dotnet build`), przy commicie oraz w zakładce **Actions**.
+Każdy push do `main` i każdy pull request uruchamia workflow [`.github/workflows/build.yml`](../.github/workflows/build.yml) na GitHub Actions: pobranie repo → .NET 10 → `dotnet build`. Wynik zobaczysz pod PR-em (check `Build / dotnet build`), przy commicie oraz w zakładce **Actions**.
 
 - **Czerwony build = PR nie jest gotowy do merge'a**, nawet jeśli ma już zatwierdzenia. Napraw błąd u siebie, zrób commit i push — CI uruchomi się ponownie (poprzedni przebieg dla tej samej gałęzi jest anulowany).
 - **Zielone CI nie zastępuje testu manualnego.** Workflow tylko kompiluje kod: nie uruchamia gry, nie ma jeszcze testów automatycznych ani sceny głównej.
@@ -212,7 +212,7 @@ Kod, który przeszedł review, jest **testowany na cudzym komputerze**: budujemy
 - Nie każdy task jest testowany ręcznie — testujemy to, co widać i co da się zepsuć (mechanika, UI, wczytywanie scen, wydajność).
 - Regularnie robimy zbiorczą **sesję testową** na spotkaniu: przechodzimy nowe funkcje po kolei i zapisujemy uwagi jako issues.
 - Testujemy na tym, co mamy: Windows/macOS/Linux, jeśli to możliwe różne rozdzielczości i pełny ekran.
-- Wynik testu zapisujemy w PR-ze, np.: „Testowane na Windows 11, Godot 4.7.2: ruch i kolizje działają, przy skoku na krawędzi platformy postać przenika o ~2 px — zgłoszone w #142”.
+- Wynik testu zapisujemy w PR-ze, np.: „Testowane na Windows 11, Godot 4.8.0: ruch i kolizje działają, przy skoku na krawędzi platformy postać przenika o ~2 px — zgłoszone w #142”.
 
 Znalazłeś błąd w cudzym PR-ze?
 

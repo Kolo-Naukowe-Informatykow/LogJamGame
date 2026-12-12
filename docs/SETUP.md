@@ -10,8 +10,8 @@ Nie musisz umieć programować, żeby uruchomić projekt — wystarczy przejść
 
 | Narzędzie | Wersja | Skąd |
 |---|---|---|
-| **Godot Engine (.NET)** | 4.7.2 | [godotengine.org/download](https://godotengine.org/download/) |
-| **.NET SDK** | 8.0 lub nowszy | [dotnet.microsoft.com/download](https://dotnet.microsoft.com/download) |
+| **Godot Engine (.NET)** | 4.8.0 | [godotengine.org/download](https://godotengine.org/download/) |
+| **.NET SDK** | 10.0 lub nowszy | [dotnet.microsoft.com/download](https://dotnet.microsoft.com/download) |
 | **Git** | dowolna aktualna | [git-scm.com/downloads](https://git-scm.com/downloads) |
 | **Git LFS** | najnowsza | [git-lfs.com](https://git-lfs.com/) |
 | VS Code (opcjonalnie) | — | [code.visualstudio.com](https://code.visualstudio.com/download) |
@@ -21,7 +21,7 @@ Nie musisz umieć programować, żeby uruchomić projekt — wystarczy przejść
 Przydatne skróty instalacji (Windows):
 
 ```powershell
-winget install Microsoft.DotNet.SDK.8
+winget install Microsoft.DotNet.SDK.10
 winget install GitHub.GitLFS
 ```
 
@@ -35,7 +35,7 @@ git lfs version
 dotnet --list-sdks
 ```
 
-`dotnet --list-sdks` musi pokazać co najmniej `8.0.x`.
+`dotnet --list-sdks` musi pokazać co najmniej `10.0.x`.
 
 ---
 
@@ -133,7 +133,7 @@ Nie narzucamy edytora — równie dobrze działa Rider, Visual Studio czy sam ed
    Konfiguracja używa zmiennej środowiskowej `GODOT4`, która musi wskazywać na plik wykonywalny **Godota w wersji .NET**. Ustawienie zmiennej (Windows, tylko dla Twojego konta):
 
    ```powershell
-   setx GODOT4 "C:\Ścieżka\Do\Godot_v4.7.2-stable_mono_win64.exe"
+   setx GODOT4 "C:\Ścieżka\Do\Godot_v4.8-stable_mono_win64.exe"
    ```
 
    Po zmianie zmiennej zrestartuj VS Code. Alternatywnie wpisz ścieżkę wprost w polu `program` w `launch.json` (zamiast `${env:GODOT4}`).
@@ -163,15 +163,15 @@ Minimalna wersja procesu przed oddaniem PR-a:
 
 | Problem | Co zrobić |
 |---|---|
-| **`Godot.NET.Sdk/4.7.2` not found** / błąd przy `dotnet build` | Brak internetu przy pierwszym buildzie albo problem z NuGet. Uruchom `dotnet restore` i spróbuj ponownie. |
+| **`Godot.NET.Sdk/4.8.0` not found** / błąd przy `dotnet build` | Brak internetu przy pierwszym buildzie albo problem z NuGet. Uruchom `dotnet restore` i spróbuj ponownie. |
 | **Brak plików `.cs` w projekcie / „C# script not found”** | Otworzyłeś złą wersję Godota. Pobierz wariant **.NET** i powtórz krok 3. |
 | **Zmiany w kodzie nie widać w grze** | Nie zbudowałeś projektu. Zbuduj go (`dotnet build` lub młotek w Godocie) i uruchom ponownie. |
 | **Assety wyglądają jak uszkodzone / pliki mają po kilka linijek „pointer”** | Nie masz pobranych plików LFS: `git lfs install` i `git lfs pull`. |
-| **Godot ostrzega, że projekt pochodzi z innej wersji** | Projekt jest robiony w Godot 4.7.2. Zaktualizuj silnik; nie „ratuj” projektu downgrade'em. |
+| **Godot ostrzega, że projekt pochodzi z innej wersji** | Projekt jest robiony w Godot 4.8.0. Zaktualizuj silnik; nie „ratuj” projektu downgrade'em. |
 | **`Unable to find package Godot.NET.Sdk`** | Sprawdź plik `nuget.config` / ustawienia proxy i połączenie z `api.nuget.org`. |
 | **Windows: Git pokazuje zmienione pliki bez powodu (końcówki linii)** | Ustaw `git config --global core.autocrlf input` (nie ignorujemy `.gitattributes`). |
 | **Coś dziwnie się sypie, a wcześniej działało** | Zamknij Godota, usuń katalog `.godot/` (lokalny cache — jest w `.gitignore`) i otwórz projekt ponownie. |
-| **VS Code: „The .NET Core SDK cannot be located”** | Zainstaluj .NET SDK 8+ i zrestartuj VS Code. |
+| **VS Code: „The .NET Core SDK cannot be located”** | Zainstaluj .NET SDK 10+ i zrestartuj VS Code. |
 
 Jeśli problemu nie ma na liście — załóż **issue** na GitHubie (opis w [CONTRIBUTING.md](CONTRIBUTING.md)) albo zapytaj na Discordzie. Świeży kontrybutor z nowym problemem to najlepsze źródło informacji, czego brakuje w tym poradniku.
 

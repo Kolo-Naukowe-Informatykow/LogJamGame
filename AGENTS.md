@@ -1,6 +1,6 @@
 # Project Instructions for AI Agents
 
-This repository is a **collaborative learning project**: a game built in **Godot 4.7.2 (.NET) with C#** (`net8.0`) by members of a university computer science club. Most contributors are beginners who are learning the engine, the language, and Git/GitHub workflow.
+This repository is a **collaborative learning project**: a game built in **Godot 4.8.0 (.NET) with C#** (`net10.0`) by members of a university computer science club. Most contributors are beginners who are learning the engine, the language, and Git/GitHub workflow.
 
 
 Authoritative documents (read them before making changes):
@@ -92,7 +92,7 @@ There is no automated test suite yet, so verification means building and, when p
 ```bash
 dotnet build                     # must finish without errors or new warnings
 dotnet build -warnaserror        # stricter check before submitting a PR
-godot --path .                   # run the project (Godot 4.7.2 .NET required)
+godot --path .                   # run the project (Godot 4.8.0 .NET required)
 git lfs install && git lfs pull  # if asset files look like small text pointers
 ```
 
