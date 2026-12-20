@@ -1,4 +1,5 @@
 using Godot;
+using LogJamGame.Components;
 
 namespace LogJamGame.Tmp;
 
