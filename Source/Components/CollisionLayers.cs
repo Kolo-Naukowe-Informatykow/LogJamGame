@@ -1,9 +1,9 @@
-namespace LogJamGame.Tmp;
+namespace LogJamGame.Components;
 
 /// <summary>
-/// Warstwy kolizji prototypu. Gracz i przeciwnicy stoją na osobnych warstwach, żeby
+/// Wspólne warstwy kolizji. Gracz i przeciwnicy stoją na osobnych warstwach, żeby
 /// nie zderzali się ze sobą ani między sobą — dzięki temu przeciwnik melee nie „przykleja się”
-/// do gracza i może przez niego przepłynąć. Wszyscy nadal kolidują ze ścianami areny,
+/// do gracza i może przez niego przepłynąć. Wszyscy nadal kolidują ze ścianami,
 /// a pociski wykrywają wszystkie trzy warstwy.
 /// </summary>
 public static class CollisionLayers

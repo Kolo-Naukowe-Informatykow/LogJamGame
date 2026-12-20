@@ -1,24 +1,14 @@
 using Godot;
+using LogJamGame.Player;
 
 namespace LogJamGame.Tmp;
 
 /// <summary>
-/// Gracz prototypu combatu. Ruch jest "podwodny": przyspieszamy powoli, a po puszczeniu
-/// klawiszy płyniemy dalej, bo prędkość wygasa przez opór. Do tego celowanie myszką
-/// z ograniczoną prędkością obrotu, strzał, parowanie, dash na ładunkach i atak melee.
+/// Gracz prototypu combatu. Ruch, balast, celowanie, kamerę i celownik dziedziczy po
+/// <see cref="PlayerController"/>. Tutaj zostają akcje bojowe: strzał, parowanie, dash na ładunkach i atak melee.
 /// </summary>
-public partial class TestPlayer : CharacterBody2D
+public partial class TestPlayer : PlayerController
 {
-    public const string GroupName = "player";
-
-    // Ruch w wodzie: niska akceleracja i opór sprawiają, że gracz rozpędza się i skręca ospale.
-    [Export] private float _acceleration = 1100f;
-    [Export] private float _maxSpeed = 260f;
-    [Export] private float _drag = 3.2f;
-
-    // Celowanie: kierunek obraca się w stronę kursora z ograniczoną prędkością kątową.
-    [Export] private float _aimTurnSpeedDegrees = 450f;
-
     // Dash: ładunki ładowane w tle — nie da się nim spamować.
     [Export] private float _dashSpeed = 950f;
     [Export] private float _dashDuration = 0.16f;
@@ -51,7 +41,6 @@ public partial class TestPlayer : CharacterBody2D
 
     private Health _health;
     private Sprite2D _sprite;
-    private Vector2 _aimDirection = Vector2.Right;
     private Vector2 _dashDirection = Vector2.Right;
     private float _dashTimeLeft;
     private float _dashCharges;
@@ -76,11 +65,7 @@ public partial class TestPlayer : CharacterBody2D
 
     public override void _Ready()
     {
-        AddToGroup(GroupName);
-
-        // Osobna warstwa dla gracza: nie zderza się z przeciwnikami, tylko ze ścianami.
-        CollisionLayer = CollisionLayers.Player;
-        CollisionMask = CollisionLayers.World;
+        base._Ready();
         _dashCharges = _maxDashCharges;
 
         _health = GetNodeOrNull<Health>("Health");
@@ -121,9 +106,7 @@ public partial class TestPlayer : CharacterBody2D
         }
         else
         {
-            Velocity += input * _acceleration * dt;
-            Velocity *= Mathf.Exp(-_drag * dt);
-            Velocity = Velocity.LimitLength(_maxSpeed);
+            ApplySwimMovement(input, dt);
         }
 
         MoveAndSlide();
@@ -133,7 +116,7 @@ public partial class TestPlayer : CharacterBody2D
 
     public override void _Draw()
     {
-        DrawLine(Vector2.Zero, _aimDirection * _muzzleDistance * 3f, new Color(1f, 1f, 1f, 0.12f), 2f);
+        base._Draw();
         DrawDashCharges();
         DrawParryVisuals();
 
@@ -141,7 +124,7 @@ public partial class TestPlayer : CharacterBody2D
         {
             float progress = 1f - _meleeTimer / _meleeDuration;
             float halfArc = Mathf.DegToRad(_meleeArcDegrees) * 0.5f;
-            float center = _aimDirection.Angle();
+            float center = AimDirection.Angle();
             float radius = _meleeRange * Mathf.Lerp(0.6f, 1f, progress);
             var color = new Color(1f, 1f, 1f, 0.55f * (1f - progress));
 
@@ -218,34 +201,6 @@ public partial class TestPlayer : CharacterBody2D
         return true;
     }
 
-    private static Vector2 ReadMoveInput()
-    {
-        // Klawisze czytamy wprost, żeby prototyp nie wymagał zmian w Input Map.
-        Vector2 input = Vector2.Zero;
-
-        if (Input.IsPhysicalKeyPressed(Key.W))
-        {
-            input.Y -= 1f;
-        }
-
-        if (Input.IsPhysicalKeyPressed(Key.S))
-        {
-            input.Y += 1f;
-        }
-
-        if (Input.IsPhysicalKeyPressed(Key.A))
-        {
-            input.X -= 1f;
-        }
-
-        if (Input.IsPhysicalKeyPressed(Key.D))
-        {
-            input.X += 1f;
-        }
-
-        return input.LengthSquared() > 1f ? input.Normalized() : input;
-    }
-
     private void TickTimers(float dt)
     {
         _shootCooldownLeft = Mathf.Max(0f, _shootCooldownLeft - dt);
@@ -266,20 +221,6 @@ public partial class TestPlayer : CharacterBody2D
                 FinishParry(false);
             }
         }
-    }
-
-    private void UpdateAim(Vector2 toMouse, float dt)
-    {
-        if (toMouse.LengthSquared() <= 1f)
-        {
-            // Zerowy wektor zdarza się, gdy kursor leży dokładnie na graczu — wtedy zostaje poprzedni kierunek.
-            return;
-        }
-
-        // Celownik obraca się ograniczoną prędkością, więc szybkie ruchy myszką go „gubią”.
-        float maxStep = Mathf.DegToRad(_aimTurnSpeedDegrees) * dt;
-        float step = Mathf.Clamp(Mathf.AngleDifference(_aimDirection.Angle(), toMouse.Angle()), -maxStep, maxStep);
-        _aimDirection = _aimDirection.Rotated(step);
     }
 
     private void HandleActions(Vector2 input)
@@ -332,7 +273,7 @@ public partial class TestPlayer : CharacterBody2D
 
     private void StartDash(Vector2 input)
     {
-        _dashDirection = input == Vector2.Zero ? _aimDirection : input.Normalized();
+        _dashDirection = input == Vector2.Zero ? AimDirection : input.Normalized();
         _dashTimeLeft = _dashDuration;
         _dashCharges -= 1f;
     }
@@ -380,8 +321,8 @@ public partial class TestPlayer : CharacterBody2D
         var projectile = new Projectile();
         GetParent().AddChild(projectile);
         projectile.Launch(
-            GlobalPosition + _aimDirection * _muzzleDistance,
-            _aimDirection,
+            GlobalPosition + AimDirection * _muzzleDistance,
+            AimDirection,
             true,
             _shootDamage,
             null,
@@ -409,7 +350,7 @@ public partial class TestPlayer : CharacterBody2D
                 continue;
             }
 
-            if (Mathf.Abs(_aimDirection.AngleTo(toEnemy.Normalized())) > halfArc)
+            if (Mathf.Abs(AimDirection.AngleTo(toEnemy.Normalized())) > halfArc)
             {
                 continue;
             }

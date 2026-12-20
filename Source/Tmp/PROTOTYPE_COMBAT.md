@@ -11,10 +11,11 @@ Po zmianach w scenach: `dotnet build`, potem F5 w Godocie.
 | Plik | Rola |
 |---|---|
 | `TestWorld.cs` | Arena (ściany budowane w kodzie), tło wody, respawn gracza, spawn przeciwników, licznik zabójstw |
-| `TestPlayer.cs` | Ruch „pod wodą", opóźnione celowanie myszką, strzał, melee, parowanie, dash na ładunkach, przyjmowanie obrażeń |
+| `TestPlayer.cs` | Akcje bojowe prototypu: strzał, melee, parowanie, dash na ładunkach, przyjmowanie obrażeń; ruch, celowanie, kamerę i celownik dziedziczy z `PlayerController` |
+| `Source/Player/PlayerController.cs` | Oficjalny gracz: ruch w wodzie z balastem, opóźnione celowanie myszką, kamera z wygładzeniem i rysowany celownik |
 | `TestEnemy.cs` | Dwa typy przeciwnika: `Melee` (dopływa, zamachuje się na pomarańczowo i bije) i `Shooter` (trzyma dystans i strzela); po sparowaniu dostaje stun (niebieski odcień, nie rusza się i nie atakuje) |
 | `Projectile.cs` | Pocisk zwalniający w wodzie; dziedziczy prędkość strzelca, można go sparować; tworzony z kodu, **nie wymaga sceny** |
-| `CollisionLayers.cs` | Warstwy kolizji prototypu (świat / gracz / przeciwnicy) — dzięki nim gracz i przeciwnicy się nie zderzają |
+| `Source/Components/CollisionLayers.cs` | Wspólne warstwy kolizji (świat / gracz / przeciwnicy) — dzięki nim gracz i przeciwnicy się nie zderzają |
 | `Health.cs` | Komponent zdrowia ze sygnałami `Changed` / `Died` (dziecko gracza i przeciwnika) |
 | `HealthBar.cs` | Pasek HP rysowany nad obiektem |
 | `EnemyKind.cs` | Enum `EnemyKind.Melee` / `EnemyKind.Shooter` |
@@ -24,8 +25,8 @@ Po zmianach w scenach: `dotnet build`, potem F5 w Godocie.
 
 | Wejście | Akcja |
 |---|---|
-| `W` `A` `S` `D` | ruch (z bezwładnością i oporem wody — zakręty są ospałe, ostre skręty robi się dashem) |
-| mysz | celowanie (kierunek obraca się z ograniczoną prędkością, więc szybkie ruchy myszką go „gubią") |
+| `W` `A` `S` `D` | ruch (z bezwładnością i oporem wody — zakręty są ospałe, ostre skręty robi się dashem); balast sprawia, że w dół płynie się szybciej niż w górę |
+| mysz | celowanie (kierunek obraca się z ograniczoną prędkością, więc szybkie ruchy myszką go „gubią"); gracz rysuje własny celownik, a kursor systemowy jest ukryty |
 | LPM (przytrzymaj) | strzał, co `_shootCooldown` |
 | PPM (pojedyncze wciśnięcie) | atak melee (łuk przed graczem, odrzut przeciwnika) — przytrzymanie nic nie powtarza |
 | `Shift` (pojedyncze wciśnięcie) | parowanie — okno 0.32 s (pierścień wokół gracza). Udane: pocisk odbija się i leci w przeciwników, a strzelec dostaje stun; cios melee nie zabiera HP, odrzuca i ogłusza. W oknie i chwilę po nim nie można strzelać ani bić melee, a pudło kończy się dłuższą karą (cooldown) |
@@ -51,8 +52,8 @@ Panel pokazuje też liczbę zabójstw, liczbę przeciwników i FPS.
 
 ## Warstwy kolizji (dlaczego przeciwnicy nie „przyklejają się" do gracza)
 
-`CollisionLayers.cs` ustawia trzy warstwy: `World = 1`, `Player = 2`, `Enemy = 4`.
-`TestPlayer._Ready` i `TestEnemy._Ready` nadpisują wartości ze sceny:
+`Source/Components/CollisionLayers.cs` ustawia trzy warstwy: `World = 1`, `Player = 2`, `Enemy = 4`.
+`PlayerController._Ready` (dziedziczone przez `TestPlayer`) i `TestEnemy._Ready` nadpisują wartości ze sceny:
 
 - gracz: `CollisionLayer = Player`, `CollisionMask = World` — koliduje tylko ze ścianami,
 - przeciwnik: `CollisionLayer = Enemy`, `CollisionMask = World` — koliduje tylko ze ścianami,
@@ -137,8 +138,10 @@ Opcjonalnie, dla lepszego „feelu":
 
 1. `dotnet build` — bez błędów i nowych ostrzeżeń.
 2. F5 → gracz pływa z oporem: rozpędza się wolniej i skręca ospale, po puszczeniu klawiszy
-   jeszcze chwilę się ślizga; ostre skręty wygodniej robić dashem.
+   jeszcze chwilę się ślizga; ostre skręty wygodniej robić dashem. Ruch w dół (`S`) jest
+   wyraźnie szybszy niż wynurzanie (`W`), a kamera dogania gracza z lekkim opóźnieniem.
 3. Celowanie ma opóźnienie — szybki ruch myszką wokół gracza nie przestawia linii celowania od razu.
+   Na ekranie widać krzyżyk w miejscu kursora (kursor systemowy jest ukryty).
 4. Dash: wokół gracza widać dwa ładunki (kropki). Po dashu jeden gaśnie i ładuje się z powrotem;
    przy zerze `Spacja` nic nie robi. Trzymanie `Spacja` nie dashuje w kółko.
 5. `F1` / `F2` stawiają przeciwników pod kursorem, nad nimi widać paski HP. Przeciwnik melee
@@ -160,12 +163,16 @@ Opcjonalnie, dla lepszego „feelu":
 
 ## Strojenie (wszystko w inspektorze, bez zmian w kodzie)
 
-- `TestPlayer`: `Acceleration`, `Max Speed`, `Drag` (opór wody), `Aim Turn Speed Degrees`
-  (jak szybko celownik dogania mysz), `Dash Speed`, `Dash Duration`, `Max Dash Charges`,
-  `Dash Recharge Time`, `Shoot Cooldown`, `Melee Range`, `Melee Arc Degrees`, `Melee Cooldown`,
-  `Melee Damage`, `Melee Knockback`, `Parry Duration`, `Parry Recovery` (blokada akcji po oknie),
-  `Parry Cooldown` (po udanym parowaniu), `Parry Fail Cooldown` (kara za pudło),
-  `Parry Stun Duration`, `Parry Burst Duration`, `Parry Melee Knockback`.
+- `TestPlayer` (ruch z `PlayerController`): `Acceleration`, `Max Speed`, `Drag` (opór wody),
+  `Ballast Down Multiplier` (o ile szybszy jest ruch w dół od wynurzania),
+  `Aim Turn Speed Degrees` (jak szybko celowanie dogania mysz), `Aim Guide Length`,
+  `Reticle Radius`, `Reticle Width`, `Aim Guide Color`, `Reticle Color`, `Hide Os Cursor`,
+  `Camera Smoothing Speed` (opóźnienie kamery). Akcje bojowe: `Dash Speed`, `Dash Duration`,
+  `Max Dash Charges`, `Dash Recharge Time`, `Shoot Cooldown`, `Melee Range`, `Melee Arc Degrees`,
+  `Melee Cooldown`, `Melee Damage`, `Melee Knockback`, `Parry Duration`,
+  `Parry Recovery` (blokada akcji po oknie), `Parry Cooldown` (po udanym parowaniu),
+  `Parry Fail Cooldown` (kara za pudło), `Parry Stun Duration`, `Parry Burst Duration`,
+  `Parry Melee Knockback`.
 - `TestEnemy`: `Acceleration`, `Max Speed`, `Drag`, `Stun Drag` (jak szybko stunowany przeciwnik
   traci prędkość), `Contact Range`, `Contact Windup` (jak długo przeciwnik zamachuje się przed
   ciosem — czas na reakcję), `Contact Damage`,
