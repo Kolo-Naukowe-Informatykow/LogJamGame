@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GODOT_VERSION: "4.8"
+  GODOT_VERSION: "4.8.0"
   DOTNET_VERSION: "10.0.x"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
